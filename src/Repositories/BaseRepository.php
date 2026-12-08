@@ -194,4 +194,33 @@ abstract class BaseRepository
 
         return false;
     }
+
+    /**
+     * Menormalkan filter status aktif/nonaktif dari query string ('aktif', 'nonaktif', '1', '0', bool).
+     */
+    protected function normalizeBooleanFilter(mixed $raw): ?bool
+    {
+        if (is_bool($raw)) {
+            return $raw;
+        }
+
+        if ($raw === null) {
+            return null;
+        }
+
+        $normalized = strtolower(trim((string) $raw));
+        if ($normalized === '' || $normalized === 'all' || $normalized === 'semua') {
+            return null;
+        }
+
+        if (in_array($normalized, ['1', 'true', 'active', 'aktif'], true)) {
+            return true;
+        }
+
+        if (in_array($normalized, ['0', 'false', 'inactive', 'nonaktif'], true)) {
+            return false;
+        }
+
+        return null;
+    }
 }

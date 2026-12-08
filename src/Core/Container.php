@@ -390,8 +390,23 @@ final class Container
         $singletonClasses = [
             'Venom\\AldoInventoryManagement\\Repositories\\RoleRepository',
             'Venom\\AldoInventoryManagement\\Repositories\\UserRepository',
+            'Venom\\AldoInventoryManagement\\Repositories\\KategoriBarangRepository',
+            'Venom\\AldoInventoryManagement\\Repositories\\LokasiRepository',
+            'Venom\\AldoInventoryManagement\\Repositories\\PemasokRepository',
+            'Venom\\AldoInventoryManagement\\Repositories\\BarangRepository',
+            'Venom\\AldoInventoryManagement\\Repositories\\BarangMasukRepository',
+            'Venom\\AldoInventoryManagement\\Repositories\\BarangKeluarRepository',
+            'Venom\\AldoInventoryManagement\\Repositories\\LaporanRepository',
             'Venom\\AldoInventoryManagement\\Services\\AuthService',
             'Venom\\AldoInventoryManagement\\Services\\UserService',
+            'Venom\\AldoInventoryManagement\\Services\\KategoriBarangService',
+            'Venom\\AldoInventoryManagement\\Services\\LokasiService',
+            'Venom\\AldoInventoryManagement\\Services\\PemasokService',
+            'Venom\\AldoInventoryManagement\\Services\\BarangService',
+            'Venom\\AldoInventoryManagement\\Services\\BarangMasukService',
+            'Venom\\AldoInventoryManagement\\Services\\BarangKeluarService',
+            'Venom\\AldoInventoryManagement\\Services\\DashboardService',
+            'Venom\\AldoInventoryManagement\\Services\\LaporanService',
         ];
 
         foreach ($singletonClasses as $class) {

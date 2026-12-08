@@ -50,9 +50,10 @@ return static function (Router $router): void {
         $r->group(['prefix' => '/kategori', 'middleware' => ['role:admin']], static function (Router $k): void {
             $k->get('/create', [KategoriController::class, 'create'])->name('kategori.create');
             $k->post('/', [KategoriController::class, 'store'])->name('kategori.store')->middleware('csrf');
-            $k->get('/{id}/edit', [KategoriController::class, 'edit'])->name('kategori.edit');
-            $k->put('/{id}', [KategoriController::class, 'update'])->name('kategori.update')->middleware('csrf');
-            $k->patch('/{id}/toggle', [KategoriController::class, 'toggle'])->name('kategori.toggle')->middleware('csrf');
+            $k->get('/{id:[0-9]+}/edit', [KategoriController::class, 'edit'])->name('kategori.edit');
+            $k->put('/{id:[0-9]+}', [KategoriController::class, 'update'])->name('kategori.update')->middleware('csrf');
+            $k->patch('/{id:[0-9]+}/toggle', [KategoriController::class, 'toggle'])->name('kategori.toggle')->middleware('csrf');
+            $k->delete('/{id:[0-9]+}', [KategoriController::class, 'destroy'])->name('kategori.destroy')->middleware('csrf');
         });
 
         // Master Lokasi Penyimpanan
@@ -60,9 +61,10 @@ return static function (Router $router): void {
         $r->group(['prefix' => '/lokasi', 'middleware' => ['role:admin']], static function (Router $l): void {
             $l->get('/create', [LokasiController::class, 'create'])->name('lokasi.create');
             $l->post('/', [LokasiController::class, 'store'])->name('lokasi.store')->middleware('csrf');
-            $l->get('/{id}/edit', [LokasiController::class, 'edit'])->name('lokasi.edit');
-            $l->put('/{id}', [LokasiController::class, 'update'])->name('lokasi.update')->middleware('csrf');
-            $l->patch('/{id}/toggle', [LokasiController::class, 'toggle'])->name('lokasi.toggle')->middleware('csrf');
+            $l->get('/{id:[0-9]+}/edit', [LokasiController::class, 'edit'])->name('lokasi.edit');
+            $l->put('/{id:[0-9]+}', [LokasiController::class, 'update'])->name('lokasi.update')->middleware('csrf');
+            $l->patch('/{id:[0-9]+}/toggle', [LokasiController::class, 'toggle'])->name('lokasi.toggle')->middleware('csrf');
+            $l->delete('/{id:[0-9]+}', [LokasiController::class, 'destroy'])->name('lokasi.destroy')->middleware('csrf');
         });
 
         // Master Pemasok
@@ -70,9 +72,10 @@ return static function (Router $router): void {
         $r->group(['prefix' => '/pemasok', 'middleware' => ['role:admin']], static function (Router $p): void {
             $p->get('/create', [PemasokController::class, 'create'])->name('pemasok.create');
             $p->post('/', [PemasokController::class, 'store'])->name('pemasok.store')->middleware('csrf');
-            $p->get('/{id}/edit', [PemasokController::class, 'edit'])->name('pemasok.edit');
-            $p->put('/{id}', [PemasokController::class, 'update'])->name('pemasok.update')->middleware('csrf');
-            $p->patch('/{id}/toggle', [PemasokController::class, 'toggle'])->name('pemasok.toggle')->middleware('csrf');
+            $p->get('/{id:[0-9]+}/edit', [PemasokController::class, 'edit'])->name('pemasok.edit');
+            $p->put('/{id:[0-9]+}', [PemasokController::class, 'update'])->name('pemasok.update')->middleware('csrf');
+            $p->patch('/{id:[0-9]+}/toggle', [PemasokController::class, 'toggle'])->name('pemasok.toggle')->middleware('csrf');
+            $p->delete('/{id:[0-9]+}', [PemasokController::class, 'destroy'])->name('pemasok.destroy')->middleware('csrf');
         });
 
         // Master Barang & Aset
@@ -80,15 +83,16 @@ return static function (Router $router): void {
         $r->group(['prefix' => '/barang', 'middleware' => ['role:admin']], static function (Router $b): void {
             $b->get('/create', [BarangController::class, 'create'])->name('barang.create');
             $b->post('/', [BarangController::class, 'store'])->name('barang.store')->middleware('csrf');
-            $b->get('/{id}/edit', [BarangController::class, 'edit'])->name('barang.edit');
-            $b->put('/{id}', [BarangController::class, 'update'])->name('barang.update')->middleware('csrf');
-            $b->patch('/{id}/toggle', [BarangController::class, 'toggle'])->name('barang.toggle')->middleware('csrf');
+            $b->get('/{id:[0-9]+}/edit', [BarangController::class, 'edit'])->name('barang.edit');
+            $b->put('/{id:[0-9]+}', [BarangController::class, 'update'])->name('barang.update')->middleware('csrf');
+            $b->patch('/{id:[0-9]+}/toggle', [BarangController::class, 'toggle'])->name('barang.toggle')->middleware('csrf');
+            $b->delete('/{id:[0-9]+}', [BarangController::class, 'destroy'])->name('barang.destroy')->middleware('csrf');
         });
         $r->group(['prefix' => '/barang', 'middleware' => ['role:admin,staff_gudang']], static function (Router $b): void {
-            $b->get('/{id}/operasional', [BarangController::class, 'editOperational'])->name('barang.operational.edit');
-            $b->patch('/{id}/operasional', [BarangController::class, 'updateOperational'])->name('barang.operational.update')->middleware('csrf');
+            $b->get('/{id:[0-9]+}/operasional', [BarangController::class, 'editOperational'])->name('barang.operational.edit');
+            $b->patch('/{id:[0-9]+}/operasional', [BarangController::class, 'updateOperational'])->name('barang.operational.update')->middleware('csrf');
         });
-        $r->get('/barang/{id}', [BarangController::class, 'show'])->name('barang.show');
+        $r->get('/barang/{id:[0-9]+}', [BarangController::class, 'show'])->name('barang.show');
 
         // Transaksi Barang Masuk
         $r->get('/barang-masuk', [BarangMasukController::class, 'index'])->name('barang_masuk.index');
@@ -96,9 +100,9 @@ return static function (Router $router): void {
             $bm->get('/create', [BarangMasukController::class, 'create'])->name('barang_masuk.create');
             $bm->post('/', [BarangMasukController::class, 'store'])->name('barang_masuk.store')->middleware('csrf');
         });
-        $r->get('/barang-masuk/{id}', [BarangMasukController::class, 'show'])->name('barang_masuk.show');
-        $r->get('/barang-masuk/{id}/print', [BarangMasukController::class, 'print'])->name('barang_masuk.print');
-        $r->post('/barang-masuk/{id}/void', [BarangMasukController::class, 'void'])
+        $r->get('/barang-masuk/{id:[0-9]+}', [BarangMasukController::class, 'show'])->name('barang_masuk.show');
+        $r->get('/barang-masuk/{id:[0-9]+}/print', [BarangMasukController::class, 'print'])->name('barang_masuk.print');
+        $r->post('/barang-masuk/{id:[0-9]+}/void', [BarangMasukController::class, 'void'])
             ->name('barang_masuk.void')
             ->middleware(['role:admin', 'csrf']);
 
@@ -108,9 +112,9 @@ return static function (Router $router): void {
             $bk->get('/create', [BarangKeluarController::class, 'create'])->name('barang_keluar.create');
             $bk->post('/', [BarangKeluarController::class, 'store'])->name('barang_keluar.store')->middleware('csrf');
         });
-        $r->get('/barang-keluar/{id}', [BarangKeluarController::class, 'show'])->name('barang_keluar.show');
-        $r->get('/barang-keluar/{id}/print', [BarangKeluarController::class, 'print'])->name('barang_keluar.print');
-        $r->post('/barang-keluar/{id}/void', [BarangKeluarController::class, 'void'])
+        $r->get('/barang-keluar/{id:[0-9]+}', [BarangKeluarController::class, 'show'])->name('barang_keluar.show');
+        $r->get('/barang-keluar/{id:[0-9]+}/print', [BarangKeluarController::class, 'print'])->name('barang_keluar.print');
+        $r->post('/barang-keluar/{id:[0-9]+}/void', [BarangKeluarController::class, 'void'])
             ->name('barang_keluar.void')
             ->middleware(['role:admin', 'csrf']);
 

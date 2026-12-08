@@ -13,6 +13,7 @@ use Venom\AldoInventoryManagement\Core\Container;
 use Venom\AldoInventoryManagement\Core\CsrfTokenManager;
 use Venom\AldoInventoryManagement\Core\Database\DatabaseDialectInterface;
 use Venom\AldoInventoryManagement\Core\Database\MysqlDialect;
+use Venom\AldoInventoryManagement\Core\FlashMessage;
 use Venom\AldoInventoryManagement\Core\Logger;
 use Venom\AldoInventoryManagement\Core\Request;
 use Venom\AldoInventoryManagement\Core\SessionManager;
@@ -25,6 +26,7 @@ final class M1AuthRbacFlowTest extends TestCase
     private PDO $pdo;
     private SessionManager $session;
     private CsrfTokenManager $csrf;
+    private FlashMessage $flash;
     private Application $app;
     private int $adminId;
     private int $staffId;
@@ -90,11 +92,13 @@ final class M1AuthRbacFlowTest extends TestCase
         $this->session = new SessionManager(new AuthConfig(), useNativeSession: false);
         $this->session->start();
         $this->csrf = new CsrfTokenManager($this->session);
+        $this->flash = new FlashMessage($this->session);
 
         $container = Container::createDefault($rootDir);
         $container->instance(AppConfig::class, new AppConfig(env: 'testing', debug: false));
         $container->instance(SessionManager::class, $this->session);
         $container->instance(CsrfTokenManager::class, $this->csrf);
+        $container->instance(FlashMessage::class, $this->flash);
         $container->instance(PDO::class, $this->pdo);
         $container->instance(DatabaseDialectInterface::class, new MysqlDialect());
         $container->instance(Logger::class, new Logger(sys_get_temp_dir() . '/aldo_inv_m1_test.log'));
@@ -271,5 +275,85 @@ final class M1AuthRbacFlowTest extends TestCase
 
         $newHash = (string) $this->pdo->query("SELECT password_hash FROM users WHERE id = {$this->staffId}")->fetchColumn();
         self::assertTrue(password_verify('StaffBaru99', $newHash));
+    }
+
+    public function testFrontendM1ViewsRenderEndToEndWithPrgAndSelfLockoutProtection(): void
+    {
+        // 1. GET /login menampilkan panel login 2 kolom + CSRF
+        $loginPage = $this->app->run(new Request(
+            server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/login']
+        ));
+        self::assertSame(200, $loginPage->statusCode());
+        self::assertStringContainsString('Masuk ke Sistem', $loginPage->body());
+        self::assertStringContainsString('data-password-toggle', $loginPage->body());
+
+        // 2. Login gagal -> PRG ke /login mempertahankan identifier tanpa password
+        $failedLogin = $this->app->run(new Request(
+            post: [
+                '_token' => $this->csrf->token(),
+                'identifier' => 'admin',
+                'password' => 'SalahBanget',
+            ],
+            server: ['REQUEST_METHOD' => 'POST', 'REQUEST_URI' => '/login']
+        ));
+        self::assertSame(302, $failedLogin->statusCode());
+        self::assertSame('/login', $failedLogin->header('Location'));
+
+        $this->flash->resetRequestCache();
+        $loginAfterFail = $this->app->run(new Request(
+            server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/login']
+        ));
+        self::assertSame(200, $loginAfterFail->statusCode());
+        self::assertStringContainsString('value="admin"', $loginAfterFail->body());
+        self::assertStringNotContainsString('SalahBanget', $loginAfterFail->body());
+        self::assertStringContainsString('role="alert"', $loginAfterFail->body());
+
+        // 3. Login berhasil sebagai Admin
+        $okLogin = $this->app->run(new Request(
+            post: [
+                '_token' => $this->csrf->token(),
+                'identifier' => 'admin',
+                'password' => 'Admin1234',
+            ],
+            server: ['REQUEST_METHOD' => 'POST', 'REQUEST_URI' => '/login']
+        ));
+        self::assertSame(302, $okLogin->statusCode());
+        self::assertSame('/dashboard', $okLogin->header('Location'));
+
+        // 4. GET /profil menampilkan flash selamat datang, info akun + form PUT /profil/password
+        $this->flash->resetRequestCache();
+        $profilePage = $this->app->run(new Request(
+            server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/profil']
+        ));
+        self::assertSame(200, $profilePage->statusCode());
+        self::assertStringContainsString('Selamat datang kembali, Admin Utama.', $profilePage->body());
+        self::assertStringContainsString('Admin Utama', $profilePage->body());
+        self::assertStringContainsString('action="/profil/password"', $profilePage->body());
+        self::assertStringContainsString('name="_method" value="PUT"', $profilePage->body());
+
+        // 5. GET /users menampilkan 3 kartu peran, tabel pengguna, dialog toggle, dan tombol Nonaktifkan diri sendiri disabled
+        $usersPage = $this->app->run(new Request(
+            server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/users']
+        ));
+        self::assertSame(200, $usersPage->statusCode());
+        self::assertStringContainsString('Staff Gudang', $usersPage->body());
+        self::assertStringContainsString('Pimpinan', $usersPage->body());
+        self::assertStringContainsString('Anda tidak dapat menonaktifkan akun sendiri', $usersPage->body());
+        self::assertStringContainsString('id="user-toggle-dialog"', $usersPage->body());
+
+        // 6. GET /users/create & GET /users/{id}/edit merender form lengkap
+        $createPage = $this->app->run(new Request(
+            server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/users/create']
+        ));
+        self::assertSame(200, $createPage->statusCode());
+        self::assertStringContainsString('Tambah Pengguna Baru', $createPage->body());
+
+        $editPage = $this->app->run(new Request(
+            server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => "/users/{$this->staffId}/edit"]
+        ));
+        self::assertSame(200, $editPage->statusCode());
+        self::assertStringContainsString('Ubah Data Pengguna', $editPage->body());
+        self::assertStringContainsString('Kosongkan jika tidak mengubah kata sandi', $editPage->body());
+        self::assertStringContainsString('name="_method" value="PUT"', $editPage->body());
     }
 }
