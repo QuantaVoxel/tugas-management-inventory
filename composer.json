@@ -1,0 +1,15 @@
+{
+    "name": "venom/aldo_inventory_management",
+    "autoload": {
+        "psr-4": {
+            "Venom\\AldoInventoryManagement\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "QuantaVoxel",
+            "email": "quantavoxel.dev@gmail.com"
+        }
+    ],
+    "require": {}
+}

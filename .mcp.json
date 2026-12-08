@@ -1,0 +1,48 @@
+{
+  "mcpServers": {
+    "AgentsRoom-Browser": {
+      "url": "http://127.0.0.1:45499/mcp/browser?AR_BROWSER_PROJECT_ID=proj-1796765943746-6gbrcv",
+      "type": "http",
+      "headers": {
+        "Authorization": "Bearer ${AGENTSROOM_MCP_SESSION}"
+      }
+    },
+    "AgentsRoom-Chrome": {
+      "url": "http://127.0.0.1:45499/mcp/chrome?AR_BROWSER_PROJECT_ID=proj-1796765943746-6gbrcv",
+      "type": "http",
+      "headers": {
+        "Authorization": "Bearer ${AGENTSROOM_MCP_SESSION}"
+      }
+    },
+    "AgentsRoom-Apps": {
+      "url": "http://127.0.0.1:45499/mcp/apps?AR_BROWSER_PROJECT_ID=proj-1796765943746-6gbrcv",
+      "type": "http",
+      "headers": {
+        "Authorization": "Bearer ${AGENTSROOM_MCP_SESSION}"
+      }
+    },
+    "AgentsRoom-MCP": {
+      "url": "http://127.0.0.1:45499/mcp/app?AR_PROJECT_ID=proj-1796765943746-6gbrcv&AR_PROJECT_PATH=%2Fhome%2Fvenom%2FDesktop%2Fdevelopement%2Fphp%2Faldo_inventory_management",
+      "type": "http",
+      "headers": {
+        "Authorization": "Bearer ${AGENTSROOM_MCP_SESSION}"
+      },
+      "timeout": 3600000
+    },
+    "AgentsRoom-Test-Runner": {
+      "url": "http://127.0.0.1:45499/mcp/test-runner?AR_BROWSER_PROJECT_ID=proj-1796765943746-6gbrcv&AR_PROJECT_PATH=%2Fhome%2Fvenom%2FDesktop%2Fdevelopement%2Fphp%2Faldo_inventory_management",
+      "type": "http",
+      "headers": {
+        "Authorization": "Bearer ${AGENTSROOM_MCP_SESSION}"
+      },
+      "timeout": 3600000
+    },
+    "AgentsRoom-QA-Tester": {
+      "url": "http://127.0.0.1:45499/mcp/qa-tester?AR_BROWSER_PROJECT_ID=proj-1796765943746-6gbrcv",
+      "type": "http",
+      "headers": {
+        "Authorization": "Bearer ${AGENTSROOM_MCP_SESSION}"
+      }
+    }
+  }
+}
