@@ -1,8 +1,15 @@
 {
     "name": "venom/aldo_inventory_management",
+    "description": "Sistem Manajemen Inventaris Barang berbasis PHP 8.2+ Native MVC dan PDO (PostgreSQL & MySQL)",
+    "type": "project",
     "autoload": {
         "psr-4": {
             "Venom\\AldoInventoryManagement\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Venom\\AldoInventoryManagement\\Tests\\": "tests/"
         }
     },
     "authors": [
@@ -11,5 +18,15 @@
             "email": "quantavoxel.dev@gmail.com"
         }
     ],
-    "require": {}
+    "require": {
+        "php": "^8.2",
+        "ext-pdo": "*",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
 }

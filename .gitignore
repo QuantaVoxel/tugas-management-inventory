@@ -2,3 +2,11 @@
 .agentsroom
 .claude
 vendor
+.mcp.json
+
+.env
+.env.testing
+.phpunit.result.cache
+storage/logs/*.log
+public/uploads/*
+!public/uploads/.gitkeep
